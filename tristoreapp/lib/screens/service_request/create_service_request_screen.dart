@@ -176,6 +176,13 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
       );
       return;
     }
+    if (_attachments.isEmpty) {
+      AppMessenger.showSnackBar(
+        context,
+        const SnackBar(content: Text('Cần đính kèm ít nhất một ảnh/video.')),
+      );
+      return;
+    }
     setState(() => _submitting = true);
     try {
       final body = <String, dynamic>{
@@ -196,7 +203,7 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
         if (_serialCtrl.text.trim().isNotEmpty)
           'productSerial': _serialCtrl.text.trim(),
         'issueDescription': _issueCtrl.text.trim(),
-        if (_attachments.isNotEmpty) 'attachments': _attachments,
+        'attachments': _attachments,
         'managerUserId': _managerUserId,
         'ticketType': _ticketType,
         'isFree': _isFree,
@@ -364,7 +371,7 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
                         )
                       : const Icon(Icons.attach_file),
                   label: Text(
-                    'Đính kèm (${_attachments.length})',
+                    'Đính kèm * (${_attachments.length})',
                   ),
                 ),
               ],

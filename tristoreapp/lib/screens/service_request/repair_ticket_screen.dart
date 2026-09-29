@@ -406,6 +406,11 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     }
   }
 
+  bool _hasStageEvidence(ServiceTicketPublic t, String stage) =>
+      t.evidences.any(
+        (e) => e.stage == stage && e.fileUrl.trim().isNotEmpty,
+      );
+
   String? _handoffBlockReason(ServiceTicketPublic t) {
     final hasStaff = t.signatures.any(
       (s) => s.stage == 'receive' && s.signer == 'staff',
@@ -416,6 +421,9 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     if (!hasStaff) return 'Cần chữ ký nhân viên.';
     if (!hasCustomer) return 'Cần chữ ký khách.';
     if (_receiveStaffUserId == null) return 'Chọn nhân viên tiếp nhận.';
+    if (!_hasStageEvidence(t, 'receive')) {
+      return 'Cần ảnh/video bằng chứng tiếp nhận.';
+    }
     return null;
   }
 
@@ -577,7 +585,7 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     if (mounted) setState(() => _inspectFormDirty = false);
   }
 
-  String? _confirmInspectBlockReason(ServiceTicketPublic _) {
+  String? _confirmInspectBlockReason(ServiceTicketPublic t) {
     if (_initialCtrl.text.trim().isEmpty) {
       return 'Nhập đánh giá ban đầu.';
     }
@@ -588,6 +596,9 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     if (_repairType == 'external' &&
         (_vendorId == null || _vendorId!.isEmpty)) {
       return 'Chọn đơn vị sửa ngoài.';
+    }
+    if (!_hasStageEvidence(t, 'repair_method')) {
+      return 'Cần ảnh/video kiểm tra.';
     }
     return null;
   }
@@ -911,6 +922,13 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
       );
       return;
     }
+    if (_reqAttachments.isEmpty) {
+      AppMessenger.showSnackBar(
+        context,
+        const SnackBar(content: Text('Cần đính kèm ít nhất một ảnh/video.')),
+      );
+      return;
+    }
 
     setState(() => _busy = true);
     try {
@@ -1143,7 +1161,7 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Đính kèm (${_reqAttachments.length})',
+            'Đính kèm * (${_reqAttachments.length})',
             style: Theme.of(context).textTheme.labelMedium,
           ),
           const SizedBox(height: 8),
@@ -1954,8 +1972,19 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
               ),
               if (!_historyView) ...[
                 const SizedBox(height: 8),
+                if (_confirmSendBlockReason(t) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _confirmSendBlockReason(t)!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
                 FilledButton(
-                  onPressed: _busy
+                  onPressed: _busy || _confirmSendBlockReason(t) != null
                       ? null
                       : () => _action('confirm-send', body: {
                             'staffUserId': _sendStaffUserId,
@@ -1999,7 +2028,7 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
   String _money(int v) => formatIntegerWithSeparator(v, _thousandsSep);
 
   String? _advanceDeliveryBlockReason(
-    ServiceTicketPublic _,
+    ServiceTicketPublic t,
     RepairDetailPublic? d,
   ) {
     if (_solutionCtrl.text.trim().isEmpty) {
@@ -2011,6 +2040,9 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     if (_resultCtrl.text.trim().isEmpty) return 'Nhập kết quả sửa chữa.';
     if (int.tryParse(_warrantyCtrl.text.trim()) == null) {
       return 'Nhập bảo hành (tháng).';
+    }
+    if (!_hasStageEvidence(t, 'repair_result')) {
+      return 'Cần ảnh/video sửa chữa.';
     }
     return null;
   }
@@ -2466,8 +2498,19 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
               ),
               if (!_historyView) ...[
                 const SizedBox(height: 12),
+                if (_confirmPickupBlockReason(t) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _confirmPickupBlockReason(t)!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
                 FilledButton(
-                  onPressed: _busy || _pickupStaffUserId == null
+                  onPressed: _busy || _confirmPickupBlockReason(t) != null
                       ? null
                       : () => _action('confirm-pickup', body: {
                             'staffUserId': _pickupStaffUserId,
@@ -2573,12 +2616,35 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     );
     if (!hasStaff) return 'Cần chữ ký nhân viên.';
     if (!hasCustomer) return 'Cần chữ ký khách.';
+    if (!_hasStageEvidence(t, 'delivery')) {
+      return 'Cần ảnh/video bằng chứng bàn giao.';
+    }
     if (_deliveryMethod == 'home' && _deliveryEta == null) {
       return 'Chọn thời gian giao tại nhà.';
     }
     if (_deliveryMethod == 'shipping' &&
         _shippingPayerCtrl.text.trim().isEmpty) {
       return 'Nhập người trả phí ship.';
+    }
+    return null;
+  }
+
+  String? _confirmSendBlockReason(ServiceTicketPublic t) {
+    if (_sendStaffUserId == null || _sendStaffUserId!.trim().isEmpty) {
+      return 'Chọn nhân viên bàn giao.';
+    }
+    if (!_hasStageEvidence(t, 'send')) {
+      return 'Cần ảnh/video bàn giao.';
+    }
+    return null;
+  }
+
+  String? _confirmPickupBlockReason(ServiceTicketPublic t) {
+    if (_pickupStaffUserId == null || _pickupStaffUserId!.trim().isEmpty) {
+      return 'Chọn nhân viên nhận lại.';
+    }
+    if (!_hasStageEvidence(t, 'return')) {
+      return 'Cần ảnh/video nhận lại.';
     }
     return null;
   }
@@ -3135,17 +3201,14 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
                       }
                     },
                   ),
-                if (_payMethod == 'bank_transfer') ...[
-                  const SizedBox(height: 8),
-                  const Text('Chứng từ chuyển khoản *'),
-                  const SizedBox(height: 4),
-                  _proofTiles(canEdit: !_historyView),
-                ] else if (_payMethod == 'cash') ...[
-                  const SizedBox(height: 8),
-                  const Text('Chứng từ (tuỳ chọn)'),
-                  const SizedBox(height: 4),
-                  _proofTiles(canEdit: !_historyView),
-                ],
+                const SizedBox(height: 8),
+                Text(
+                  _payMethod == 'bank_transfer'
+                      ? 'Chứng từ chuyển khoản *'
+                      : 'Chứng từ *',
+                ),
+                const SizedBox(height: 4),
+                _proofTiles(canEdit: !_historyView),
               ],
               const SizedBox(height: 8),
               TextField(
@@ -3159,13 +3222,12 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
                 onPressed: _busy
                     ? null
                     : () {
-                        if (_payMethod == 'bank_transfer' &&
-                            _payProofUrls.isEmpty) {
+                        if (!isFree && _payProofUrls.isEmpty) {
                           AppMessenger.showSnackBar(
                             context,
                             const SnackBar(
                               content: Text(
-                                'Chuyển khoản cần đính kèm chứng từ.',
+                                'Cần đính kèm chứng từ ảnh/video.',
                               ),
                             ),
                           );

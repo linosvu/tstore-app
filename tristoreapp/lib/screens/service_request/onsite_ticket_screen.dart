@@ -1078,7 +1078,7 @@ class _OnsiteTicketScreenState extends State<OnsiteTicketScreen> {
                     evidences: t.evidences,
                     onChanged: _load,
                     readOnly: !open,
-                    title: 'Tình trạng SP *',
+                    title: 'Tình trạng SP',
                   ),
                   const SizedBox(height: 8),
                   TextField(
@@ -1098,7 +1098,7 @@ class _OnsiteTicketScreenState extends State<OnsiteTicketScreen> {
                     evidences: t.evidences,
                     onChanged: _load,
                     readOnly: !open,
-                    title: 'Kết quả công việc *',
+                    title: 'Kết quả công việc',
                   ),
                   const SizedBox(height: 8),
                   TextField(

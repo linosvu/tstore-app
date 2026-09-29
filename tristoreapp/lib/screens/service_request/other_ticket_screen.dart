@@ -140,7 +140,7 @@ class _OtherTicketScreenState extends State<OtherTicketScreen> {
                   evidences: t.evidences,
                   onChanged: _load,
                   readOnly: !open,
-                  title: 'Bằng chứng (tuỳ chọn)',
+                  title: 'Bằng chứng',
                 ),
                 const SizedBox(height: 12),
                 SectionCard(
@@ -159,13 +159,31 @@ class _OtherTicketScreenState extends State<OtherTicketScreen> {
                   FilledButton(
                     onPressed: _busy
                         ? null
-                        : () => _action(
+                        : () {
+                            final hasEvidence = t.evidences.any(
+                              (e) =>
+                                  e.stage == 'work' &&
+                                  e.fileUrl.trim().isNotEmpty,
+                            );
+                            if (!hasEvidence) {
+                              AppMessenger.showSnackBar(
+                                context,
+                                const SnackBar(
+                                  content: Text(
+                                    'Cần thêm ảnh/video bằng chứng.',
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+                            _action(
                               'complete-other',
                               body: {
                                 if (_noteCtrl.text.trim().isNotEmpty)
                                   'note': _noteCtrl.text.trim(),
                               },
-                            ),
+                            );
+                          },
                     child: const Text('Xử lý xong'),
                   ),
                   const SizedBox(height: 8),

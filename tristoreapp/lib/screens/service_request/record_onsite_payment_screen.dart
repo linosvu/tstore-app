@@ -217,7 +217,7 @@ class _RecordOnsitePaymentScreenState extends State<RecordOnsitePaymentScreen> {
     if (_method == 'bank_transfer' && _encodedProof == null) {
       AppMessenger.showSnackBar(
         context,
-        SnackBar(content: Text(l10n.saleOrderRecordPaymentTransferProofHint)),
+        const SnackBar(content: Text('Cần đính kèm chứng từ ảnh/video.')),
       );
       return;
     }
@@ -504,7 +504,7 @@ class _RecordOnsitePaymentScreenState extends State<RecordOnsitePaymentScreen> {
         if (_method == 'bank_transfer') ...[
           const SizedBox(height: 12),
           Text(
-            l10n.saleOrderRecordPaymentTransferProofTitle,
+            '${l10n.saleOrderRecordPaymentTransferProofTitle} *',
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:tstore/core/widgets/app_messenger.dart';
 import 'package:tstore/core/widgets/media_tile.dart';
 import 'package:tstore/core/widgets/media_viewer_page.dart';
 import 'package:tstore/models/service_request.dart';
@@ -246,6 +247,22 @@ class _RepairExtendDeadlineSheetState extends State<RepairExtendDeadlineSheet> {
             onPressed: _saving
                 ? null
                 : () async {
+                    final hasCallEvidence = widget.evidences.any(
+                      (e) =>
+                          e.stage == 'deadline_call' &&
+                          e.fileUrl.trim().isNotEmpty,
+                    );
+                    if (!hasCallEvidence) {
+                      AppMessenger.showSnackBar(
+                        context,
+                        const SnackBar(
+                          content: Text(
+                            'Cần ảnh/video bằng chứng gọi khách.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
                     setState(() => _saving = true);
                     await widget.onSaved(
                       _newDeadline,

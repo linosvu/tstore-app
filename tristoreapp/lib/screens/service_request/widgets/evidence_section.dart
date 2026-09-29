@@ -21,6 +21,7 @@ class EvidenceSection extends StatefulWidget {
     required this.evidences,
     required this.onChanged,
     this.readOnly = false,
+    this.isRequired = true,
     this.title = 'Bằng chứng',
     this.noteField,
     this.wrapInCard = true,
@@ -31,11 +32,23 @@ class EvidenceSection extends StatefulWidget {
   final List<TicketEvidencePublic> evidences;
   final VoidCallback onChanged;
   final bool readOnly;
+
+  /// Khi true và không [readOnly], title hiển thị kèm ` *`.
+  final bool isRequired;
   final String title;
+
   /// Ghi chú dưới bằng chứng (vd. tiếp nhận SC).
   final Widget? noteField;
+
   /// false: nhúng nội dung vào SectionCard cha (không bọc thêm card).
   final bool wrapInCard;
+
+  String get displayTitle {
+    final base = title.trim();
+    if (base.isEmpty) return base;
+    if (!isRequired || readOnly) return base;
+    return base.endsWith('*') ? base : '$base *';
+  }
 
   @override
   State<EvidenceSection> createState() => _EvidenceSectionState();
@@ -191,105 +204,105 @@ class _EvidenceSectionState extends State<EvidenceSection> {
           )
         else
           Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final p in _pending)
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        LocalMediaPreviewTile(
-                          localPath: p.localPath,
-                          isVideo: p.isVideo,
-                          loading: true,
-                          error: false,
-                          progress: p.progress,
-                          width: 64,
-                          height: 64,
-                        ),
-                        if (canCancelPending)
-                          Positioned(
-                            right: -4,
-                            top: -4,
-                            child: Material(
-                              color: Colors.black.withValues(alpha: 0.75),
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                onTap: () => _cancelPending(p),
-                                customBorder: const CircleBorder(),
-                                child: const Padding(
-                                  padding: EdgeInsets.all(4),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final p in _pending)
+                SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      LocalMediaPreviewTile(
+                        localPath: p.localPath,
+                        isVideo: p.isVideo,
+                        loading: true,
+                        error: false,
+                        progress: p.progress,
+                        width: 64,
+                        height: 64,
+                      ),
+                      if (canCancelPending)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Material(
+                            color: Colors.black.withValues(alpha: 0.75),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: () => _cancelPending(p),
+                              customBorder: const CircleBorder(),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 16,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                for (var i = 0; i < items.length; i++)
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        MediaTile(
-                          url: items[i].fileUrl,
-                          mediaType: items[i].kind,
-                          width: 64,
-                          height: 64,
-                          onTap: () {
-                            Navigator.push<void>(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => MediaViewerPage(
-                                  items: [
-                                    for (final e in items)
-                                      MediaViewerItem(
-                                        url: e.fileUrl,
-                                        mediaType: e.kind,
-                                      ),
-                                  ],
-                                  initialIndex: i,
-                                ),
-                              ),
-                            );
-                          },
                         ),
-                        if (canDelete)
-                          Positioned(
-                            right: -4,
-                            top: -4,
-                            child: Material(
-                              color: Colors.black.withValues(alpha: 0.75),
-                              shape: const CircleBorder(),
-                              child: InkWell(
-                                onTap: () => _confirmRemove(items[i]),
-                                customBorder: const CircleBorder(),
-                                child: const Padding(
-                                  padding: EdgeInsets.all(4),
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
+                    ],
+                  ),
+                ),
+              for (var i = 0; i < items.length; i++)
+                SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      MediaTile(
+                        url: items[i].fileUrl,
+                        mediaType: items[i].kind,
+                        width: 64,
+                        height: 64,
+                        onTap: () {
+                          Navigator.push<void>(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => MediaViewerPage(
+                                items: [
+                                  for (final e in items)
+                                    MediaViewerItem(
+                                      url: e.fileUrl,
+                                      mediaType: e.kind,
+                                    ),
+                                ],
+                                initialIndex: i,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (canDelete)
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Material(
+                            color: Colors.black.withValues(alpha: 0.75),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              onTap: () => _confirmRemove(items[i]),
+                              customBorder: const CircleBorder(),
+                              child: const Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  size: 16,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
+          ),
         if (widget.noteField != null) ...[
           const SizedBox(height: 12),
           widget.noteField!,
@@ -297,9 +310,11 @@ class _EvidenceSectionState extends State<EvidenceSection> {
       ],
     );
 
+    final titleText = widget.displayTitle;
+
     if (widget.wrapInCard) {
       return SectionCard(
-        title: widget.title,
+        title: titleText,
         titleTrailing: _addButton,
         child: body,
       );
@@ -308,12 +323,12 @@ class _EvidenceSectionState extends State<EvidenceSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.title.isNotEmpty) ...[
+        if (titleText.isNotEmpty) ...[
           Row(
             children: [
               Expanded(
                 child: Text(
-                  widget.title,
+                  titleText,
                   style: text.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: scheme.onSurface,
