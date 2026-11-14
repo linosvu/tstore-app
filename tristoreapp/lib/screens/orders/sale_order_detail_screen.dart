@@ -272,6 +272,9 @@ class _SaleOrderDetailScreenState extends State<SaleOrderDetailScreen> {
     if (!_canShowFinishOrderButton(o)) return null;
     final deliveryStatus =
         _linkedDelivery?.status ?? o.linkedDeliveryStatus;
+    if (o.hasPendingPaymentToConfirm) {
+      return 'Còn khoản thanh toán chờ quản lý xác nhận.';
+    }
     if (!o.isPaymentCollectedForFinish) {
       return l10n.ordersFinishBlockedPayment;
     }
