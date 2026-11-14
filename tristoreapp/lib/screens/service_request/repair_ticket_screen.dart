@@ -1536,9 +1536,14 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
     Map<String, String> nameOf,
     AppLocalizations l10n,
   ) {
+    // Phiếu cũ có thể có status=repairing nhưng subStatus=pending_send
+    // sau khi chuyển dữ liệu. Bước gửi đi phải theo trạng thái con mà API
+    // kiểm tra, nếu không màn hình sửa chữa sẽ hiện các nút không dùng được.
     final status = _historyView
         ? _statusForStepIndex(_previewStepIndex!)
-        : t.status;
+        : (t.status == 'repairing' && d?.subStatus == 'pending_send'
+            ? 'inspecting'
+            : t.status);
     switch (status) {
       case 'received':
         return _receivedStep(t, userIds, nameOf);

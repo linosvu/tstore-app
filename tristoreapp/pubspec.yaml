@@ -3,7 +3,7 @@ description: "TStore - Mobile management app."
 
 publish_to: "none"
 
-version: 2.10.2+32
+version: 2.10.3+33
 
 environment:
   sdk: ">=3.4.3 <4.0.0"
