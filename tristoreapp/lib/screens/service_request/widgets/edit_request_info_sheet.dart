@@ -8,6 +8,7 @@ import 'package:tstore/providers/service_requests_provider.dart';
 
 import '../service_ui.dart';
 import 'fee_field.dart';
+import 'service_customer_phone_field.dart';
 
 bool canEditTicketRequestInfo(ServiceTicketPublic ticket, String? role, String? userId) {
   final closed = isTicketClosed(ticket.type, ticket.status);
@@ -18,7 +19,7 @@ bool canEditTicketRequestInfo(ServiceTicketPublic ticket, String? role, String? 
   return assigned.isEmpty || assigned == userId;
 }
 
-/// Form sửa Tên / SĐT / SP / Lỗi / Phí / Thời gian hẹn / Ghi chú.
+/// Form sửa thông tin khách, sản phẩm, phí và lịch hẹn.
 Future<ServiceTicketPublic?> showEditRequestInfoSheet({
   required BuildContext context,
   required ServiceTicketPublic ticket,
@@ -50,6 +51,7 @@ class _EditRequestInfoSheet extends StatefulWidget {
 class _EditRequestInfoSheetState extends State<_EditRequestInfoSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _phoneCtrl;
+  late final TextEditingController _addressCtrl;
   late final TextEditingController _productCtrl;
   late final TextEditingController _issueCtrl;
   late final TextEditingController _noteCtrl;
@@ -69,6 +71,7 @@ class _EditRequestInfoSheetState extends State<_EditRequestInfoSheet> {
     final t = widget.ticket;
     _nameCtrl = TextEditingController(text: req.customerName);
     _phoneCtrl = TextEditingController(text: req.customerPhone);
+    _addressCtrl = TextEditingController(text: req.customerAddress ?? '');
     _productCtrl = TextEditingController(text: req.productName);
     _issueCtrl = TextEditingController(text: req.issueDescription);
     _noteCtrl = TextEditingController(text: req.customerNote ?? '');
@@ -85,6 +88,7 @@ class _EditRequestInfoSheetState extends State<_EditRequestInfoSheet> {
   void dispose() {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
+    _addressCtrl.dispose();
     _productCtrl.dispose();
     _issueCtrl.dispose();
     _noteCtrl.dispose();
@@ -133,9 +137,12 @@ class _EditRequestInfoSheetState extends State<_EditRequestInfoSheet> {
 
     setState(() => _saving = true);
     try {
+      final address = _addressCtrl.text.trim();
       final body = <String, dynamic>{
         'customerName': _nameCtrl.text.trim(),
         'customerPhone': _phoneCtrl.text.trim(),
+        if (address != (widget.request.customerAddress ?? '').trim())
+          'customerAddress': address.isEmpty ? null : address,
         'productName': _productCtrl.text.trim(),
         'issueDescription': _issueCtrl.text.trim(),
         'customerNote': _noteCtrl.text.trim().isEmpty
@@ -204,10 +211,18 @@ class _EditRequestInfoSheetState extends State<_EditRequestInfoSheet> {
               enabled: !_saving,
             ),
             const SizedBox(height: 8),
+            ServiceCustomerPhoneField(
+              phone: _phoneCtrl,
+              name: _nameCtrl,
+              address: _addressCtrl,
+              label: 'SĐT',
+              enabled: !_saving,
+            ),
+            const SizedBox(height: 8),
             TextField(
-              controller: _phoneCtrl,
-              decoration: const InputDecoration(labelText: 'SĐT'),
-              keyboardType: TextInputType.phone,
+              controller: _addressCtrl,
+              decoration: const InputDecoration(labelText: 'Địa chỉ'),
+              maxLines: 2,
               enabled: !_saving,
             ),
             const SizedBox(height: 8),

@@ -27,6 +27,7 @@ import 'widgets/repair/deadline_card.dart';
 import 'widgets/repair/repair_terms_sheet.dart';
 import 'widgets/repair/sub_status_badge.dart';
 import 'widgets/repair_stepper.dart';
+import 'widgets/service_customer_phone_field.dart';
 import 'widgets/signature_pad.dart';
 import 'widgets/signature_thumb.dart';
 import 'widgets/ticket_log_list.dart';
@@ -1041,20 +1042,18 @@ class _RepairTicketScreenState extends State<RepairTicketScreen> {
             decoration: const InputDecoration(labelText: 'Tên khách'),
           ),
           const SizedBox(height: 8),
-          TextField(
-            controller: _reqPhoneCtrl,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(
-              labelText: 'SĐT',
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.copy),
-                onPressed: _busy
-                    ? null
-                    : () => _copyText(
-                          _reqPhoneCtrl.text,
-                          'Đã copy SĐT',
-                        ),
-              ),
+          ServiceCustomerPhoneField(
+            phone: _reqPhoneCtrl,
+            name: _reqNameCtrl,
+            address: _reqAddressCtrl,
+            label: 'SĐT',
+            enabled: !_busy,
+            trailing: IconButton(
+              tooltip: 'Sao chép SĐT',
+              icon: const Icon(Icons.copy),
+              onPressed: _busy
+                  ? null
+                  : () => _copyText(_reqPhoneCtrl.text, 'Đã copy SĐT'),
             ),
           ),
           const SizedBox(height: 8),

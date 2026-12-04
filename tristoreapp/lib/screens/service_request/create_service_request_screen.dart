@@ -14,6 +14,7 @@ import 'package:tstore/widgets/ui/ts_dropdown_field.dart';
 import 'service_ui.dart';
 import 'repair_ticket_screen.dart';
 import 'widgets/fee_field.dart';
+import 'widgets/service_customer_phone_field.dart';
 
 class CreateServiceRequestScreen extends StatefulWidget {
   const CreateServiceRequestScreen({
@@ -53,6 +54,7 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
   bool _loadingUsers = false;
   bool _submitting = false;
   bool _uploading = false;
+  bool get _attachmentRequired => _ticketType != 'online' && _ticketType != 'onsite';
 
   @override
   void initState() {
@@ -176,7 +178,7 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
       );
       return;
     }
-    if (_attachments.isEmpty) {
+    if (_attachmentRequired && _attachments.isEmpty) {
       AppMessenger.showSnackBar(
         context,
         const SnackBar(content: Text('Cần đính kèm ít nhất một ảnh/video.')),
@@ -297,11 +299,12 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
                       InputDecoration(labelText: l10n.repairCustomerName),
                 ),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _phoneCtrl,
-                  decoration:
-                      InputDecoration(labelText: l10n.repairCustomerPhone),
-                  keyboardType: TextInputType.phone,
+                ServiceCustomerPhoneField(
+                  phone: _phoneCtrl,
+                  name: _nameCtrl,
+                  address: _addressCtrl,
+                  label: l10n.repairCustomerPhone,
+                  enabled: !_submitting,
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -371,7 +374,9 @@ class _CreateServiceRequestScreenState extends State<CreateServiceRequestScreen>
                         )
                       : const Icon(Icons.attach_file),
                   label: Text(
-                    'Đính kèm * (${_attachments.length})',
+                    _attachmentRequired
+                        ? 'Đính kèm * (${_attachments.length})'
+                        : 'Đính kèm tùy chọn (${_attachments.length})',
                   ),
                 ),
               ],

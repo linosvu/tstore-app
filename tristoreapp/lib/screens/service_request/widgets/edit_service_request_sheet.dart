@@ -4,6 +4,7 @@ import 'package:tstore/core/utils/keyboard_utils.dart';
 import 'package:tstore/core/widgets/app_messenger.dart';
 import 'package:tstore/models/service_request.dart';
 import 'package:tstore/providers/service_requests_provider.dart';
+import 'service_customer_phone_field.dart';
 
 /// Form sửa thông tin yêu cầu (YC) từ trang chi tiết.
 Future<ServiceRequestPublic?> showEditServiceRequestSheet({
@@ -162,10 +163,11 @@ class _EditServiceRequestSheetState extends State<_EditServiceRequestSheet> {
               enabled: !_saving,
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _phoneCtrl,
-              decoration: const InputDecoration(labelText: 'SĐT'),
-              keyboardType: TextInputType.phone,
+            ServiceCustomerPhoneField(
+              phone: _phoneCtrl,
+              name: _nameCtrl,
+              address: _addressCtrl,
+              label: 'SĐT',
               enabled: !_saving,
             ),
             const SizedBox(height: 8),
